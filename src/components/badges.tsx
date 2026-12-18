@@ -44,15 +44,15 @@ export function ApprovalBadge({ status }: { status: ApprovalStatus }) {
 export function MatchBadge({ match }: { match: MatchType }) {
   return match === "exact" ? (
     <Badge variant="secondary" className={TEAL}>
-      Exact · value
+      Uses this value
     </Badge>
   ) : match === "table" ? (
     <Badge variant="secondary" className={GREY}>
-      Whole table
+      Uses this whole table
     </Badge>
   ) : (
     <Badge variant="secondary" className={GREY}>
-      Broad · field
+      Uses this column
     </Badge>
   );
 }

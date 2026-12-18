@@ -5,12 +5,14 @@ import { statusLabel } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusBadge } from "@/components/badges";
+import { RegisterButton } from "@/components/register-dialog";
+import { loadCatalogTree } from "@/lib/catalog-tree";
 import { EmptyState, PageHeader, fmtDate, fmtDateTime } from "@/components/ui-bits";
 
 export default async function OverviewPage() {
   const { supabase, me } = await requireUser();
 
-  const [assets, active, blocked, mine, deadlines, activity, activeList] = await Promise.all([
+  const [assets, active, blocked, mine, deadlines, activity, activeList, myAssetsRes, affectedRes, tree] = await Promise.all([
     supabase.from("data_assets").select("id", { count: "exact", head: true }),
     supabase
       .from("change_proposals")
@@ -36,7 +38,42 @@ export default async function OverviewPage() {
       .in("status", ["pending_approval", "blocked", "approved"])
       .order("approval_deadline", { ascending: true })
       .limit(8),
+    supabase
+      .from("data_assets")
+      .select(
+        "id, name, type, dependencies!consumer_asset_id(id, tbl:data_assets!target_asset_id(name), " +
+          "field:asset_fields!target_field_id(name, asset:data_assets(name)), " +
+          "val:field_values!target_value_id(value, field:asset_fields(name, asset:data_assets(name))))",
+      )
+      .eq("owner_id", me.id)
+      .neq("type", "table")
+      .order("name"),
+    supabase
+      .from("change_impacts")
+      .select("consumer_asset_id, change_proposals!inner(id, title, status)")
+      .eq("owner_id", me.id)
+      .in("change_proposals.status", ["pending_approval", "blocked"]),
+    loadCatalogTree(supabase),
   ]);
+
+  type MyAsset = {
+    id: string;
+    name: string;
+    type: string;
+    dependencies: {
+      id: string;
+      tbl: { name: string } | null;
+      field: { name: string; asset: { name: string } | null } | null;
+      val: { value: string; field: { name: string; asset: { name: string } | null } | null } | null;
+    }[];
+  };
+  const myAssets = (myAssetsRes.data ?? []) as unknown as MyAsset[];
+  const affected = new Map<string, { id: string; title: string }>();
+  for (const r of (affectedRes.data ?? []) as unknown as { consumer_asset_id: string; change_proposals: { id: string; title: string } }[]) {
+    affected.set(r.consumer_asset_id, r.change_proposals);
+  }
+  const usesLabel = (d: MyAsset["dependencies"][number]) =>
+    d.tbl ? `the whole table ${d.tbl.name}` : d.val ? `the value ${d.val.value} of ${d.val.field?.asset?.name}.${d.val.field?.name}` : `the column ${d.field?.asset?.name}.${d.field?.name}`;
 
   const upcoming = (deadlines.data ?? []) as unknown as ProposalRow[];
   const open = (activeList.data ?? []) as unknown as ProposalRow[];
@@ -74,6 +111,43 @@ export default async function OverviewPage() {
           </Link>
         ))}
       </div>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle>What you depend on</CardTitle>
+            <RegisterButton tree={tree} label={myAssets.length === 0 ? "Start now" : "Register more"} variant="outline" size="sm" />
+          </div>
+        </CardHeader>
+        <CardContent>
+          {myAssets.length === 0 ? (
+            <EmptyState title="You haven't told Ripple what you use, so you won't be warned about changes." />
+          ) : (
+            <ul className="divide-y text-sm">
+              {myAssets.map((a) => {
+                const hit = affected.get(a.id);
+                return (
+                  <li key={a.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                      <div className="font-medium">
+                        {a.name} <span className="text-xs font-normal text-muted-foreground">{a.type.replace("_", " ")}</span>
+                      </div>
+                      <div className="text-[12.5px] text-muted-foreground">
+                        {a.dependencies.length === 0 ? "Uses nothing registered yet" : `Uses ${a.dependencies.map(usesLabel).join("; ")}`}
+                      </div>
+                    </div>
+                    {hit && (
+                      <Link href={`/proposals/${hit.id}`} className="rounded-md bg-[#fef3c7] px-2 py-1 text-xs font-medium text-[#92400e]">
+                        Affected by “{hit.title}”
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-[2fr_1fr]">
         <Card>

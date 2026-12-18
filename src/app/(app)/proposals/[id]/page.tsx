@@ -190,7 +190,7 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
                         <tr className="border-b text-left text-muted-foreground">
                           <th className="py-2 pr-3 font-medium">Stakeholder</th>
                           <th className="px-3 py-2 font-medium">Depends on</th>
-                          <th className="px-3 py-2 font-medium">Match</th>
+                          <th className="px-3 py-2 font-medium">How it uses the data</th>
                           <th className="py-2 pl-3 font-medium">Decision</th>
                         </tr>
                       </thead>

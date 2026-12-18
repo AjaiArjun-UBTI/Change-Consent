@@ -39,6 +39,12 @@ export async function registerAsset(type: string, name: string, source: string, 
   return rpc<string>("register_asset", { p_type: type, p_name: name, p_source_name: source, p_description: description });
 }
 
+export type DependencyTarget = { table: string; field: string | null; value: string | null };
+
+export async function registerConsumer(name: string, type: string, source: string, deps: DependencyTarget[]) {
+  return rpc<string>("register_consumer", { p_name: name, p_type: type, p_source: source, p_deps: deps });
+}
+
 export async function registerDependency(consumer: string, field: string | null, value: string | null, note: string, asset: string | null = null) {
   return rpc<string>("register_dependency", { p_consumer: consumer, p_field: field, p_value: value, p_note: note, p_asset: asset });
 }

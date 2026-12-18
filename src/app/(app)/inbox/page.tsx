@@ -31,7 +31,7 @@ export default async function InboxPage() {
     : { data: [] };
   const impacts = (impactData ?? []) as unknown as {
     proposal_id: string;
-    match_type: "exact" | "broad";
+    match_type: "exact" | "broad" | "table";
     target_label: string;
     asset: { name: string } | null;
   }[];
