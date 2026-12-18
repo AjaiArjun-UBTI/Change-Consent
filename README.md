@@ -35,7 +35,7 @@ Two roles, enforced in the database (not just hidden in the UI):
 
 1. Create a Supabase project.
 2. Run the migrations in order in the SQL editor (or `supabase db push`):
-   `supabase/migrations/0001_schema.sql` through `0008_change_requests.sql`. Migrations are append-only; never edit one that has been applied.
+   `supabase/migrations/0001_schema.sql` through `0009_seed_where_clause.sql`. Migrations are append-only; never edit one that has been applied.
 3. Copy `.env.example` to `.env.local` and fill in the URL, anon key and service-role key (Project Settings, API).
 4. `npm install`, then `npm run seed` (creates the 4 demo users and demo data; safe to re-run, it resets everything).
 5. `npm run dev` and open http://localhost:3000.
