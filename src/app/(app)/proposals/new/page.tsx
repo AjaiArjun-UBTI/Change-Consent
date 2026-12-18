@@ -52,6 +52,8 @@ export default async function NewProposalPage({ searchParams }: { searchParams: 
       proposed_implementation_date: row.proposed_implementation_date ?? "",
       approval_deadline: row.approval_deadline ?? "",
       implementation_notes: row.implementation_notes,
+      proposed_name: row.proposed_name ?? "",
+      proposed_data_type: row.proposed_data_type ?? "",
     };
   }
 

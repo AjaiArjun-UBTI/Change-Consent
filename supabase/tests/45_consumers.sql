@@ -7,7 +7,7 @@ begin
   perform test.as_user('00000000-0000-0000-0000-000000000001');
   return public.save_draft(null, jsonb_build_object(
     'title', 'Rename amount', 'target_field_id', f, 'change_type', 'rename_field',
-    'current_definition', 'amount', 'proposed_definition', 'order_total', 'reason', 'Clearer name',
+    'current_definition', 'amount', 'proposed_definition', 'order_total', 'proposed_name', 'order_total', 'reason', 'Clearer name',
     'proposed_implementation_date', current_date + 14, 'approval_deadline', current_date + 7));
 end $$;
 

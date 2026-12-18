@@ -21,12 +21,25 @@ export type ApprovalStatus = "pending" | "approved" | "objected" | "time_request
 export type AssetType = "table" | "report" | "dashboard" | "sql_script" | "pipeline" | "application";
 
 export const CHANGE_TYPE_LABELS: Record<ChangeType, string> = {
-  rename_value: "Rename an accepted value",
-  rename_field: "Rename a field",
-  remove_field: "Remove a field",
-  modify_calculation: "Modify a calculation",
-  change_data_type: "Change a data type",
+  rename_value: "Rename a value",
+  rename_field: "Rename a column",
+  remove_field: "Remove a column",
+  change_data_type: "Change a column's data type",
+  modify_calculation: "Change how it is calculated (report side only)",
 };
+
+export const DATA_TYPES = [
+  "text",
+  "integer",
+  "bigint",
+  "numeric",
+  "boolean",
+  "date",
+  "timestamp without time zone",
+  "timestamp with time zone",
+  "uuid",
+  "jsonb",
+] as const;
 
 export interface Profile {
   id: string;
@@ -88,6 +101,8 @@ export interface ChangeProposal {
   proposed_implementation_date: string | null;
   approval_deadline: string | null;
   implementation_notes: string;
+  proposed_name: string | null;
+  proposed_data_type: string | null;
   status: ProposalStatus;
   proposer_id: string;
   version: number;
@@ -157,6 +172,8 @@ export interface DraftInput {
   proposed_implementation_date: string;
   approval_deadline: string;
   implementation_notes: string;
+  proposed_name: string;
+  proposed_data_type: string;
 }
 
 export type ActionResult<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };

@@ -8,9 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ActionButton } from "@/components/action-button";
-import { fmtDate } from "@/components/ui-bits";
+import { fmtDate, selectClass } from "@/components/ui-bits";
 import { cancelProposal, extendDeadline, markImplemented, resolveTimeRequest, reviseProposal } from "@/lib/actions";
-import type { ChangeProposal } from "@/lib/types";
+import { DATA_TYPES, type ChangeProposal } from "@/lib/types";
 
 export interface TimeRequest {
   approverId: string;
@@ -85,6 +85,8 @@ function ReviseForm({ proposal }: { proposal: ChangeProposal }) {
     approval_deadline: proposal.approval_deadline ?? "",
     proposed_implementation_date: proposal.proposed_implementation_date ?? "",
     implementation_notes: proposal.implementation_notes,
+    proposed_name: proposal.proposed_name ?? "",
+    proposed_data_type: proposal.proposed_data_type ?? "",
   });
   const up = (k: keyof typeof f, v: string) => setF((s) => ({ ...s, [k]: v }));
 
@@ -107,14 +109,31 @@ function ReviseForm({ proposal }: { proposal: ChangeProposal }) {
           <Label htmlFor="rv-title">Title</Label>
           <Input id="rv-title" value={f.title} onChange={(e) => up("title", e.target.value)} />
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="rv-cur">Current definition</Label>
-          <Input id="rv-cur" value={f.current_definition} onChange={(e) => up("current_definition", e.target.value)} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="rv-prop">Proposed definition</Label>
-          <Input id="rv-prop" value={f.proposed_definition} onChange={(e) => up("proposed_definition", e.target.value)} />
-        </div>
+        {(proposal.change_type === "rename_field" || proposal.change_type === "rename_value") && (
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="rv-name">New name</Label>
+            <Input id="rv-name" value={f.proposed_name} onChange={(e) => up("proposed_name", e.target.value)} />
+          </div>
+        )}
+        {proposal.change_type === "change_data_type" && (
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="rv-dtype">New data type</Label>
+            <select id="rv-dtype" className={selectClass} value={f.proposed_data_type} onChange={(e) => up("proposed_data_type", e.target.value)}>
+              <option value="">Choose…</option>
+              {DATA_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        {(proposal.change_type === "modify_calculation" || proposal.change_type === "remove_field") && (
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="rv-prop">Describe the change</Label>
+            <Input id="rv-prop" value={f.proposed_definition} onChange={(e) => up("proposed_definition", e.target.value)} />
+          </div>
+        )}
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="rv-reason">Reason</Label>
           <Textarea id="rv-reason" value={f.reason} onChange={(e) => up("reason", e.target.value)} />
@@ -124,7 +143,7 @@ function ReviseForm({ proposal }: { proposal: ChangeProposal }) {
           <Input id="rv-dl" type="date" min={todayStr()} value={f.approval_deadline} onChange={(e) => up("approval_deadline", e.target.value)} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="rv-impl">Implementation date</Label>
+          <Label htmlFor="rv-impl">Implement by</Label>
           <Input id="rv-impl" type="date" min={f.approval_deadline || todayStr()} value={f.proposed_implementation_date} onChange={(e) => up("proposed_implementation_date", e.target.value)} />
         </div>
         <div className="space-y-1.5 sm:col-span-2">
@@ -176,7 +195,7 @@ function ExtendForm({ proposal }: { proposal: ChangeProposal }) {
           <Input id="ex-dl" type="date" required min={todayStr()} value={deadline} onChange={(e) => setDeadline(e.target.value)} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="ex-impl">Implementation date (optional)</Label>
+          <Label htmlFor="ex-impl">Implement by (optional)</Label>
           <Input id="ex-impl" type="date" min={deadline || todayStr()} value={impl} onChange={(e) => setImpl(e.target.value)} />
         </div>
         <Button type="submit" disabled={pending || !deadline}>

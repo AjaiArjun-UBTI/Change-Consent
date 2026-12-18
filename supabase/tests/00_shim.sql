@@ -48,6 +48,8 @@ begin
     'title', 'Rename Closed to Completed', 'target_field_id', f,
     'target_value_id', case when p_type in ('rename_value', 'modify_calculation') then v end,
     'change_type', p_type, 'current_definition', 'Closed', 'proposed_definition', 'Completed',
+    'proposed_name', case when p_type = 'rename_value' then 'Completed' when p_type = 'rename_field' then 'order_state' end,
+    'proposed_data_type', case when p_type = 'change_data_type' then 'text' end,
     'reason', 'Standardize order lifecycle terminology',
     'proposed_implementation_date', current_date + 14, 'approval_deadline', current_date + 7));
 end $$;

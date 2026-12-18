@@ -1,17 +1,30 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ApprovalRequest, AuditEvent, ChangeProposal } from "@/lib/types";
+import { changeSentence } from "@/lib/changes";
 
 export const PROPOSAL_SELECT =
   "*, proposer:profiles!proposer_id(display_name), approval_requests(status), " +
-  "field:asset_fields!target_field_id(name, asset:data_assets(name, schema_name)), " +
+  "field:asset_fields!target_field_id(name, data_type, asset:data_assets(name, schema_name)), " +
   "value:field_values!target_value_id(value)";
 
 export type ProposalRow = ChangeProposal & {
   proposer: { display_name: string } | null;
   approval_requests: Pick<ApprovalRequest, "status">[];
-  field: { name: string; asset: { name: string; schema_name: string | null } | null } | null;
+  field: { name: string; data_type: string; asset: { name: string; schema_name: string | null } | null } | null;
   value: { value: string } | null;
 };
+
+export function proposalSentence(p: ProposalRow): string {
+  const a = p.field?.asset;
+  return changeSentence({
+    change_type: p.change_type,
+    column: [a?.schema_name, a?.name, p.field?.name].filter(Boolean).join("."),
+    value: p.value?.value,
+    currentDataType: p.field?.data_type,
+    proposed_name: p.proposed_name,
+    proposed_data_type: p.proposed_data_type,
+  });
+}
 
 export function targetLabel(p: Pick<ProposalRow, "field" | "value">): string {
   const a = p.field?.asset;
@@ -49,7 +62,7 @@ export function describeEvent(e: Pick<AuditEvent, "event_type" | "details">): st
         d.suggested_deadline ? ` (suggested ${s("suggested_deadline")})` : ""
       }`;
     case "Proposal submitted":
-      return `${s("impacted_dependencies")} impacted dependencies, ${s("required_approvers")} required approvers`;
+      return `${d.change ? `${s("change")}. ` : ""}${s("impacted_dependencies")} impacted dependencies, ${s("required_approvers")} required approvers`;
     case "Time request resolved":
       return `${d.accepted ? "Accepted" : "Declined"}${d.new_deadline ? `; new deadline ${s("new_deadline")}` : ""}`;
     case "Proposal revised":

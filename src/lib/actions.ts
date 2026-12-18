@@ -58,6 +58,8 @@ export async function createChangeRequest(input: {
   title: string;
   details: string;
   reason: string;
+  proposedName?: string;
+  proposedDataType?: string;
 }) {
   return rpc<string>("create_change_request", {
     p_field: input.field,
@@ -66,6 +68,8 @@ export async function createChangeRequest(input: {
     p_title: input.title,
     p_details: input.details,
     p_reason: input.reason,
+    p_proposed_name: input.proposedName || null,
+    p_proposed_data_type: input.proposedDataType || null,
   });
 }
 

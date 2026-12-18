@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { PROPOSAL_SELECT, outstandingOf, targetLabel, type ProposalRow } from "@/lib/queries";
+import { PROPOSAL_SELECT, outstandingOf, proposalSentence, targetLabel, type ProposalRow } from "@/lib/queries";
 import { CHANGE_TYPE_LABELS, type ApprovalRequest } from "@/lib/types";
 import { ApprovalBadge, MatchBadge, StatusBadge } from "@/components/badges";
 import { DecisionPanel } from "@/components/decision-panel";
@@ -81,7 +81,7 @@ export default async function InboxPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm">
-                  <span className="text-muted-foreground">Change:</span> {p.current_definition} → {p.proposed_definition}
+                  <span className="text-muted-foreground">Change:</span> {proposalSentence(p)}
                 </p>
                 <p className="text-sm">
                   <span className="text-muted-foreground">Reason:</span> {p.reason}

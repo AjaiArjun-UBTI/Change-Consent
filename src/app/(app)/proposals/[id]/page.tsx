@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShieldCheck, Lock } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { PROPOSAL_SELECT, describeEvent, outstandingOf, recentAudit, targetLabel, type AuditRow, type ProposalRow } from "@/lib/queries";
+import { PROPOSAL_SELECT, describeEvent, outstandingOf, proposalSentence, recentAudit, targetLabel, type AuditRow, type ProposalRow } from "@/lib/queries";
 import { CHANGE_TYPE_LABELS, type ApprovalRequest, type ApprovalStatus, type ChangeImpact } from "@/lib/types";
 import { ApprovalBadge, MatchBadge, StatusBadge } from "@/components/badges";
 import { DecisionPanel } from "@/components/decision-panel";
@@ -97,9 +97,9 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
         <CardContent className="space-y-5">
           <div className="flex flex-wrap gap-x-11 gap-y-5">
             <Fact label="Change type" value={CHANGE_TYPE_LABELS[p.change_type]} />
-            <Fact label="Current → proposed" value={`${p.current_definition} → ${p.proposed_definition}`} mono />
+            <Fact label="What will change" value={proposalSentence(p)} mono />
             <Fact label="Approval deadline" value={fmtDate(p.approval_deadline)} />
-            <Fact label="Implementation date" value={fmtDate(p.proposed_implementation_date)} />
+            <Fact label="Implement by" value={fmtDate(p.proposed_implementation_date)} />
             <div className="min-w-56 flex-1 space-y-1">
               <div className="text-xs text-muted-foreground">Reason</div>
               <div className="text-sm">{p.reason || "—"}</div>

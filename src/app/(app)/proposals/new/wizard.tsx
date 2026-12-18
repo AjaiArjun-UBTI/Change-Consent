@@ -10,7 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MatchBadge } from "@/components/badges";
 import { CoverageNote, selectClass } from "@/components/ui-bits";
 import { previewImpact, saveDraft, submitProposal } from "@/lib/actions";
-import { CHANGE_TYPE_LABELS, type ChangeType, type DraftInput, type ImpactRow } from "@/lib/types";
+import { CHANGE_TYPE_LABELS, DATA_TYPES, type ChangeType, type DraftInput, type ImpactRow } from "@/lib/types";
+import { changeSentence } from "@/lib/changes";
 
 export interface WizardField {
   id: string;
@@ -50,16 +51,33 @@ export function ProposalWizard({
       proposed_implementation_date: "",
       approval_deadline: "",
       implementation_notes: "",
+      proposed_name: "",
+      proposed_data_type: "",
     },
   );
   const set = <K extends keyof DraftInput>(k: K, v: DraftInput[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const field = fields.find((f) => f.id === form.target_field_id);
+  const tableOf = (f: WizardField) => f.label.split(".").slice(0, -1).join(".");
+  const tables = useMemo(() => [...new Set(fields.map(tableOf))], [fields]);
+  const columnsOfTable = field ? fields.filter((f) => tableOf(f) === tableOf(field)) : [];
   const valueNeeded = form.change_type === "rename_value";
   const valueAllowed = valueNeeded || form.change_type === "modify_calculation";
   const value = field?.values.find((v) => v.id === form.target_value_id);
   const targetReady = Boolean(field) && (!valueNeeded || Boolean(value));
   const targetText = field ? `${field.label}${value ? ` = ${value.value}` : ""}` : "";
+  const needsName = form.change_type === "rename_field" || form.change_type === "rename_value";
+  const needsType = form.change_type === "change_data_type";
+  const sentence = field
+    ? changeSentence({
+        change_type: form.change_type,
+        column: field.label,
+        value: value?.value,
+        currentDataType: field.dataType,
+        proposed_name: form.proposed_name,
+        proposed_data_type: form.proposed_data_type,
+      })
+    : "";
 
   const impactKey = targetReady && field ? `${field.id}|${form.target_value_id}|${form.change_type}` : null;
   const [result, setResult] = useState<{ key: string; rows: ImpactRow[] | null; error: string | null } | null>(null);
@@ -105,16 +123,23 @@ export function ProposalWizard({
 
   function validateDescribe(): string | null {
     if (!form.title.trim()) return "Give the change a title.";
-    if (!form.current_definition.trim() || !form.proposed_definition.trim()) return "Fill in both the current and proposed definition.";
+    if (needsName && !form.proposed_name.trim()) return form.change_type === "rename_value" ? "Enter the new value." : "Enter the new column name.";
+    if (needsType && !form.proposed_data_type) return "Choose the new data type.";
+    if (!needsName && !needsType && !form.proposed_definition.trim() && form.change_type === "modify_calculation") return "Describe how it is calculated now.";
     if (!form.reason.trim()) return "Explain the reason for the change.";
-    if (!form.proposed_implementation_date || !form.approval_deadline) return "Set the approval deadline and implementation date.";
+    if (!form.proposed_implementation_date || !form.approval_deadline) return "Set the approval deadline and the implement-by date.";
     if (form.approval_deadline < today()) return "The approval deadline cannot be in the past.";
-    if (form.approval_deadline > form.proposed_implementation_date) return "The approval deadline must be on or before the implementation date.";
+    if (form.approval_deadline > form.proposed_implementation_date) return "The approval deadline must be on or before the implement-by date.";
     return null;
   }
 
   async function persist(): Promise<string | null> {
-    const res = await saveDraft(draftId, form);
+    // The database keeps the structured fields; the older free-text definitions are filled in from them.
+    const payload: DraftInput = {
+      ...form,
+      proposed_definition: needsName ? form.proposed_name : needsType ? form.proposed_data_type : form.proposed_definition || "Removed",
+    };
+    const res = await saveDraft(draftId, payload);
     if (!res.ok) {
       setError(res.error);
       return null;
@@ -195,11 +220,29 @@ export function ProposalWizard({
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="field">Field</Label>
+                  <Label htmlFor="table">Table</Label>
+                  <select
+                    id="table"
+                    className={selectClass}
+                    value={field ? tableOf(field) : ""}
+                    onChange={(e) => {
+                      const first = fields.find((f) => tableOf(f) === e.target.value);
+                      if (first) pickTarget({ target_field_id: first.id, target_value_id: null });
+                    }}
+                  >
+                    {tables.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="field">Column</Label>
                   <select id="field" className={selectClass} value={form.target_field_id} onChange={(e) => pickTarget({ target_field_id: e.target.value, target_value_id: null })}>
-                    {fields.map((f) => (
+                    {columnsOfTable.map((f) => (
                       <option key={f.id} value={f.id}>
-                        {f.label}
+                        {f.label.split(".").pop()} ({f.dataType})
                       </option>
                     ))}
                   </select>
@@ -230,15 +273,42 @@ export function ProposalWizard({
                   <Input id="title" value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Rename Closed to Completed" />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cur">Current definition</Label>
-                    <Input id="cur" value={form.current_definition} onChange={(e) => set("current_definition", e.target.value)} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="prop">Proposed definition</Label>
-                    <Input id="prop" value={form.proposed_definition} onChange={(e) => set("proposed_definition", e.target.value)} placeholder="Completed" />
-                  </div>
+                  {needsName && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="newname">{form.change_type === "rename_value" ? "New value" : "New column name"}</Label>
+                      <Input
+                        id="newname"
+                        value={form.proposed_name}
+                        onChange={(e) => set("proposed_name", e.target.value)}
+                        placeholder={form.change_type === "rename_value" ? "Completed" : "order_total"}
+                      />
+                    </div>
+                  )}
+                  {needsType && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="newtype">New data type</Label>
+                      <select id="newtype" className={selectClass} value={form.proposed_data_type} onChange={(e) => set("proposed_data_type", e.target.value)}>
+                        <option value="">Choose…</option>
+                        {DATA_TYPES.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  {!needsName && !needsType && (
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label htmlFor="prop">{form.change_type === "modify_calculation" ? "How will it be calculated?" : "Anything to add? (optional)"}</Label>
+                      <Input id="prop" value={form.proposed_definition} onChange={(e) => set("proposed_definition", e.target.value)} />
+                    </div>
+                  )}
                 </div>
+                {sentence && (
+                  <p className="rounded-lg bg-[#eef6f6] px-3 py-2 text-sm text-[#0b4b53]">
+                    <span className="font-medium">This will change:</span> {sentence}
+                  </p>
+                )}
                 <div className="space-y-1.5">
                   <Label htmlFor="reason">Reason</Label>
                   <Textarea id="reason" value={form.reason} onChange={(e) => set("reason", e.target.value)} placeholder="Standardize order lifecycle terminology" />
@@ -249,7 +319,7 @@ export function ProposalWizard({
                     <Input id="deadline" type="date" min={today()} max={form.proposed_implementation_date || undefined} value={form.approval_deadline} onChange={(e) => set("approval_deadline", e.target.value)} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="impl">Proposed implementation date</Label>
+                    <Label htmlFor="impl">Implement by</Label>
                     <Input id="impl" type="date" min={form.approval_deadline || today()} value={form.proposed_implementation_date} onChange={(e) => set("proposed_implementation_date", e.target.value)} />
                   </div>
                 </div>
@@ -262,12 +332,14 @@ export function ProposalWizard({
 
             {step === 3 && (
               <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <Item label="What will change" value={sentence} />
+                </div>
                 <Item label="Title" value={form.title} />
                 <Item label="Change type" value={CHANGE_TYPE_LABELS[form.change_type]} />
                 <Item label="Target" value={targetText} />
-                <Item label="Current → proposed" value={`${form.current_definition} → ${form.proposed_definition}`} />
                 <Item label="Approval deadline" value={form.approval_deadline} />
-                <Item label="Implementation date" value={form.proposed_implementation_date} />
+                <Item label="Implement by" value={form.proposed_implementation_date} />
                 <div className="sm:col-span-2">
                   <Item label="Reason" value={form.reason} />
                 </div>
