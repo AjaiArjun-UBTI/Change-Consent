@@ -8,17 +8,15 @@ Stack: Next.js 16 (App Router), TypeScript, Tailwind 4, shadcn/ui, Supabase (Pos
 
 ## Scope
 
-Built so far (steps 1–3): schema and seed, demo login, `sales` schema metadata sync, dependency registration, proposal wizard with live impact analysis, approval inbox, state machine, change details, audit history, in-app notifications.
+Built: schema and seed, demo login, `sales` schema metadata sync, dependency registration (reports, dashboards, SQL scripts, pipelines, applications; on a value, a field or a whole table), proposal wizard with live impact analysis, approval inbox, state machine, change details, audit history, in-app notifications, Dependency Explorer (list view), and a database DDL guard (off / log / block) for the `sales` schema.
 
-Not built yet: Dependency Explorer graph (step 4), database DDL guard (step 5), polish (step 6).
-
-**Impact analysis covers only dependencies that have been registered in Ripple.** Unregistered consumers are not detected.
+**Impact analysis covers only dependencies that have been registered in Ripple.** Unregistered consumers are not detected. The DDL guard checks that a table has an Approved proposal, not that the exact statement matches it, and needs event-trigger privileges on your database.
 
 ## Setup
 
 1. Create a Supabase project.
 2. Run the migrations in order in the SQL editor (or `supabase db push`):
-   `supabase/migrations/0001_schema.sql`, `0002_functions.sql`, `0003_seed_function.sql`.
+   `supabase/migrations/0001_schema.sql` through `0005_ddl_guard.sql`.
 3. Copy `.env.example` to `.env.local` and fill in the URL, anon key and service-role key (Project Settings, API).
 4. `npm install`, then `npm run seed` (creates the 4 demo users and demo data; safe to re-run, it resets everything).
 5. `npm run dev` and open http://localhost:3000.

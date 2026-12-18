@@ -41,7 +41,7 @@ export default async function OverviewPage() {
   const upcoming = (deadlines.data ?? []) as unknown as ProposalRow[];
   const open = (activeList.data ?? []) as unknown as ProposalRow[];
   const stats = [
-    { label: "Registered assets", value: assets.count ?? 0, sub: "Tables, reports and dashboards", href: "/catalog", tone: "" },
+    { label: "Registered assets", value: assets.count ?? 0, sub: "Tables, reports, scripts and more", href: "/catalog", tone: "" },
     { label: "Active changes", value: active.count ?? 0, sub: `${open.filter((p) => p.status === "approved").length} ready to implement`, href: "/proposals", tone: "" },
     { label: "Awaiting my approval", value: mine.count ?? 0, sub: "Needs your response", href: "/inbox", tone: "" },
     { label: "Blocked", value: blocked.count ?? 0, sub: "Waiting on an objection or more time", href: "/proposals?status=blocked", tone: "text-destructive" },

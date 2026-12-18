@@ -37,7 +37,7 @@ export default async function InboxPage() {
 
   return (
     <>
-      <PageHeader title="Approval Inbox" description="Changes that affect reports or dashboards you own. You can change your decision until the proposal is approved." />
+      <PageHeader title="Approval Inbox" description="Changes that affect assets you own (reports, dashboards, scripts or tables you watch). You can change your decision until the proposal is approved." />
 
       {open.length === 0 && <EmptyState title="Nothing is waiting on you" hint="You will be notified when a change affects something you have registered." />}
       <div className="space-y-4">
