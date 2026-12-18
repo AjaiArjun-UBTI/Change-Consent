@@ -31,16 +31,16 @@ Password for all: `ripple-demo-2026` (the login page has a user picker).
 
 | User | Role |
 | --- | --- |
-| Dana Rivera | Data owner (proposes changes) |
-| Sam Okafor | Sales Manager (approver) |
-| Fiona Chen | Finance Analyst (approver) |
-| Omar Haddad | Operations Manager (approver) |
+| Arun Kumar | Data owner (proposes changes) |
+| Meera Nair | Sales Manager (approver) |
+| Karthik Rao | Finance Analyst (approver) |
+| Divya Menon | Operations Manager (approver) |
 
 ## Demo script
 
-1. Sign in as Dana, open **New change**, pick `orders.status`, rename value `Shipped`, and watch the impact preview list the affected reports and owners.
-2. Submit. Sign in as Sam, open **Inbox**, approve. Fiona requests more time or rejects (the change goes on hold).
-3. As Dana, open the change, revise it or resolve the time request. Once all approvals are in, mark it implemented.
+1. Sign in as Arun, open **New change**, pick `orders.order_status`, rename value `Closed` to `Completed`, and watch the impact preview list the affected reports and owners.
+2. Submit. Sign in as Meera, open **Approval inbox**, approve. Karthik requests more time or objects (the change goes on hold).
+3. As Arun, open the change, revise it or resolve the time request. Once all approvals are in, mark it implemented.
 4. Open **Audit** to see every transition.
 
 ## Tests

@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
   if (!signedIn && !onLogin) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
-  if (signedIn && onLogin) {
+  if (signedIn && onLogin && !request.nextUrl.searchParams.has("stale")) {
     return NextResponse.redirect(new URL("/", request.url));
   }
   return response;

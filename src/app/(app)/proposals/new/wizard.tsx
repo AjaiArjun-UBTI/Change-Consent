@@ -156,18 +156,25 @@ export function ProposalWizard({
     });
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+    <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
       <div className="space-y-4">
-        <ol className="flex flex-wrap gap-2 text-sm" aria-label="Progress">
-          {STEPS.map((s, i) => (
-            <li
-              key={s}
-              aria-current={step === i + 1 ? "step" : undefined}
-              className={`rounded-full border px-3 py-1 ${step === i + 1 ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
-            >
-              {i + 1}. {s}
-            </li>
-          ))}
+        <ol className="flex flex-wrap items-center gap-3 text-sm" aria-label="Progress">
+          {STEPS.map((s, i) => {
+            const state = step === i + 1 ? "current" : step > i + 1 ? "done" : "todo";
+            return (
+              <li key={s} aria-current={state === "current" ? "step" : undefined} className="flex items-center gap-2">
+                <span
+                  className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold ${
+                    state === "todo" ? "bg-[#eceef1] text-muted-foreground" : "bg-primary text-primary-foreground"
+                  }`}
+                >
+                  {state === "done" ? "✓" : i + 1}
+                </span>
+                <span className={state === "current" ? "font-medium" : "text-muted-foreground"}>{s}</span>
+                {i < STEPS.length - 1 && <span className="mx-1 h-px w-8 bg-border" aria-hidden="true" />}
+              </li>
+            );
+          })}
         </ol>
 
         <Card>
@@ -318,27 +325,32 @@ export function ProposalWizard({
             {impactError && <p role="alert" className="text-destructive">{impactError}</p>}
             {targetReady && impact && !impactLoading && (
               <>
-                <div className="flex gap-6">
-                  <Stat n={new Set(impact.map((r) => r.consumer_asset_id)).size} label="affected assets" />
-                  <Stat n={stakeholders.length} label="approvals required" />
+                <div className="flex gap-8">
+                  <Stat n={new Set(impact.map((r) => r.consumer_asset_id)).size} label="Impacted assets" />
+                  <Stat n={stakeholders.length} label="Approvals required" />
                 </div>
                 {impact.length === 0 ? (
-                  <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+                  <p className="rounded-md border border-[#f2d9a6] bg-[#fffbeb] p-2 text-[#92400e]">
                     No registered dependencies on {targetText}. No approvals would be required, but coverage may be incomplete.
                   </p>
                 ) : (
                   <>
-                    <ul className="divide-y">
+                    <ul className="space-y-2">
                       {impact.map((r) => (
-                        <li key={r.dependency_id} className="space-y-1 py-2">
-                          <div className="font-medium">{r.asset_name}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {r.asset_type} · owner {r.owner_name}
-                            {r.owner_id === meId && " (you: no approval needed)"}
-                          </div>
-                          <div className="flex items-center gap-2 text-xs">
-                            <MatchBadge match={r.match_type} />
-                            <span className="text-muted-foreground">{r.target_label}</span>
+                        <li key={r.dependency_id} className="flex gap-3 rounded-xl border bg-white p-3">
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e4f1f2] text-xs font-semibold text-[#0b4b53]">
+                            {r.owner_name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+                          </span>
+                          <div className="min-w-0 space-y-1">
+                            <div className="font-semibold">{r.asset_name}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {r.owner_name} · {r.asset_type}
+                              {r.owner_id === meId && " (you: no approval needed)"}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                              <MatchBadge match={r.match_type} />
+                              <span className="text-muted-foreground">{r.target_label}</span>
+                            </div>
                           </div>
                         </li>
                       ))}
@@ -373,7 +385,7 @@ function Stat({ n, label }: { n: number; label: string }) {
   return (
     <div>
       <div className="text-2xl font-semibold tabular-nums">{n}</div>
-      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="text-[13px] text-muted-foreground">{label}</div>
     </div>
   );
 }

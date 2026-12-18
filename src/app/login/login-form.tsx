@@ -12,7 +12,7 @@ export function LoginForm({ users }: { users: { email: string; displayName: stri
 
   return (
     <form
-      className="space-y-4 rounded-xl border p-5"
+      className="space-y-4 rounded-[14px] border bg-card p-5"
       action={(fd) =>
         start(async () => {
           setError(null);

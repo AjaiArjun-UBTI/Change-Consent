@@ -1,9 +1,9 @@
 {
   "password": "ripple-demo-2026",
   "users": [
-    { "email": "dana.rivera@ripple.demo", "displayName": "Dana Rivera", "roleTitle": "Data Engineer (Data Owner)" },
-    { "email": "sam.okafor@ripple.demo", "displayName": "Sam Okafor", "roleTitle": "Sales Manager" },
-    { "email": "fiona.chen@ripple.demo", "displayName": "Fiona Chen", "roleTitle": "Finance Analyst" },
-    { "email": "omar.haddad@ripple.demo", "displayName": "Omar Haddad", "roleTitle": "Operations Manager" }
+    { "email": "arun.kumar@ripple.demo", "displayName": "Arun Kumar", "roleTitle": "Data owner" },
+    { "email": "meera.nair@ripple.demo", "displayName": "Meera Nair", "roleTitle": "Sales Manager" },
+    { "email": "karthik.rao@ripple.demo", "displayName": "Karthik Rao", "roleTitle": "Finance Analyst" },
+    { "email": "divya.menon@ripple.demo", "displayName": "Divya Menon", "roleTitle": "Operations Manager" }
   ]
 }
