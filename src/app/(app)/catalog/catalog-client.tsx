@@ -7,12 +7,48 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ActionButton } from "@/components/action-button";
 import { selectClass } from "@/components/ui-bits";
-import { deleteDependency, registerAsset, registerDependency, syncMetadata } from "@/lib/actions";
+import { deleteDependency, registerAsset, registerDependency, setGuardMode, syncMetadata } from "@/lib/actions";
 
 export interface FieldOption {
   id: string;
   label: string;
   values: { id: string; value: string }[];
+}
+
+export function GuardControl({ mode, canEdit }: { mode: string; canEdit: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-3">
+        <select
+          aria-label="Guard mode"
+          className={`${selectClass} max-w-xs`}
+          value={mode}
+          disabled={!canEdit || pending}
+          onChange={(e) =>
+            start(async () => {
+              setError(null);
+              const res = await setGuardMode(e.target.value);
+              if (!res.ok) setError(res.error);
+              else router.refresh();
+            })
+          }
+        >
+          <option value="off">Off</option>
+          <option value="log">Log and notify (allow the change)</option>
+          <option value="block">Block unapproved changes</option>
+        </select>
+        {!canEdit && <span className="text-xs text-muted-foreground">Only data owners can change this.</span>}
+        {error && (
+          <span role="alert" className="text-sm text-destructive">
+            {error}
+          </span>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export function SyncButton() {

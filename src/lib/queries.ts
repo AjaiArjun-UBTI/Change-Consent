@@ -58,6 +58,10 @@ export function describeEvent(e: Pick<AuditEvent, "event_type" | "details">): st
       return `${s("old_deadline")} → ${s("new_deadline")}`;
     case "Metadata synced":
       return `${s("tables")} tables, ${s("fields")} fields, ${s("values")} values; ${s("added")} added, ${s("removed")} removed`;
+    case "Unapproved database change":
+      return `${((d.statements as string[] | undefined) ?? []).join("; ")}. No approved proposal covers it.`;
+    case "Guard mode changed":
+      return `Database guard set to “${s("mode")}”`;
     case "Unapproved change detected": {
       const removed = (d.removed as string[] | undefined) ?? [];
       const owners = ((d.affected_owners as { name: string }[] | undefined) ?? []).map((o) => o.name);

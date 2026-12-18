@@ -47,6 +47,10 @@ export async function deleteDependency(id: string) {
   return rpc("delete_dependency", { p_id: id });
 }
 
+export async function setGuardMode(mode: string) {
+  return rpc("set_guard_mode", { p_mode: mode });
+}
+
 export async function previewImpact(
   fieldId: string,
   valueId: string | null,

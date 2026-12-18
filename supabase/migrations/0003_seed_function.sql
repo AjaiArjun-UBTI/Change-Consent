@@ -18,6 +18,7 @@ begin
     (p_ops, 'Divya Menon', 'Operations Manager');
 
   -- Reset the monitored schema to its original state (a previous demo may have renamed a value).
+  perform set_config('ripple.bypass', 'on', true);
   drop table if exists sales.orders;
   drop type if exists sales.order_status;
   create type sales.order_status as enum ('Open', 'Processing', 'Closed');

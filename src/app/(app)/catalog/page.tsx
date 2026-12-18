@@ -3,7 +3,7 @@ import type { AssetField, DataAsset, Dependency, FieldValue } from "@/lib/types"
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, PageHeader } from "@/components/ui-bits";
-import { DeleteDependencyButton, RegisterAssetForm, RegisterDependencyForm, SyncButton, type FieldOption } from "./catalog-client";
+import { DeleteDependencyButton, GuardControl, RegisterAssetForm, RegisterDependencyForm, SyncButton, type FieldOption } from "./catalog-client";
 
 type TableAsset = DataAsset & { owner: { display_name: string } | null; asset_fields: (AssetField & { field_values: FieldValue[] })[] };
 type Consumer = DataAsset & { owner: { display_name: string } | null; dependencies: Dependency[] };
@@ -11,7 +11,7 @@ type Consumer = DataAsset & { owner: { display_name: string } | null; dependenci
 export default async function CatalogPage() {
   const { supabase, me } = await requireUser();
 
-  const [tablesRes, consumersRes] = await Promise.all([
+  const [tablesRes, consumersRes, guardRes] = await Promise.all([
     supabase
       .from("data_assets")
       .select("*, owner:profiles(display_name), asset_fields(*, field_values(*))")
@@ -22,7 +22,9 @@ export default async function CatalogPage() {
       .select("*, owner:profiles(display_name), dependencies(*)")
       .neq("type", "table")
       .order("name"),
+    supabase.from("guard_settings").select("mode").maybeSingle(),
   ]);
+  const guardMode = (guardRes.data?.mode as string | undefined) ?? "off";
   const tables = (tablesRes.data ?? []) as unknown as TableAsset[];
   const consumers = (consumersRes.data ?? []) as unknown as Consumer[];
 
@@ -52,6 +54,19 @@ export default async function CatalogPage() {
         description="Tables, fields and values are extracted from the database, not typed in. Reports, dashboards, SQL scripts and pipelines are registered by their owners."
         actions={canSync ? <SyncButton /> : undefined}
       />
+
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle>Database guard</CardTitle>
+          <CardDescription>
+            Catches ALTER/DROP changes to the <code>sales</code> schema made directly in the database without an Approved proposal.
+            “Block” refuses the statement; “Log” allows it and notifies affected owners.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <GuardControl mode={guardMode} canEdit={tables.some((t) => t.owner_id === me.id)} />
+        </CardContent>
+      </Card>
 
       <section aria-labelledby="tables-h" className="space-y-4">
         <h2 id="tables-h" className="text-lg font-medium">
