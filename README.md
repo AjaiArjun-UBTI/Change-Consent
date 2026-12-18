@@ -1,5 +1,7 @@
 # Ripple
 
+[![CI](https://github.com/AjaiArjun-UBTI/Change-Consent/actions/workflows/ci.yml/badge.svg)](https://github.com/AjaiArjun-UBTI/Change-Consent/actions/workflows/ci.yml)
+
 **Know who depends on your data before you change it.**
 
 Ripple lets report owners register what they depend on, shows a data owner exactly who is affected by a proposed change, and routes the change through approval with a full audit trail.

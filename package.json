@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "node --env-file=.env.local scripts/seed.mjs",
+    "test": "node scripts/test-sql.mjs",
     "test:sql": "node scripts/test-sql.mjs"
   },
   "dependencies": {
