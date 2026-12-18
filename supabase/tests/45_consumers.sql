@@ -29,6 +29,7 @@ begin
   perform public.register_dependency(s, null, null, '', t);
 
   ---------------------------------------------------------------- 2. sync notifies table watchers (no approved proposal yet)
+  update public.guard_settings set mode = 'off';  -- the guard would otherwise have reported the drop itself
   perform test.as_user(dev);
   perform public.sync_metadata();
   alter table sales.orders drop column discount_code;

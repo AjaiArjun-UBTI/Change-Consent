@@ -77,10 +77,17 @@ export function describeEvent(e: Pick<AuditEvent, "event_type" | "details">): st
       return "Request turned into a draft proposal";
     case "Request declined":
       return `Declined: ${s("title")}`;
+    case "Change allowed under proposal":
+      return `${((d.items as string[] | undefined) ?? []).join("; ")}, matching “${s("title")}”`;
+    case "Column added":
+    case "Value added":
+      return `${s("item")}. Not governed; table watchers were told.`;
+    case "Guard has no baseline":
+      return s("note");
     case "Guard bypassed":
-      return `${((d.statements as string[] | undefined) ?? []).join("; ")}. Allowed because the guard bypass was on.`;
+      return `${((d.items as string[] | undefined) ?? (d.statements as string[] | undefined) ?? []).join("; ")}. Allowed because the guard bypass was on.`;
     case "Unapproved database change":
-      return `${((d.statements as string[] | undefined) ?? []).join("; ")}. No approved proposal covers it.`;
+      return `${((d.items as string[] | undefined) ?? (d.statements as string[] | undefined) ?? []).join("; ")}. No approved proposal explains it.`;
     case "Guard mode changed":
       return `Database guard set to “${s("mode")}”`;
     case "Unapproved change detected": {

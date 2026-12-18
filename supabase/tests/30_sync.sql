@@ -4,6 +4,8 @@ declare
   dev constant uuid := '00000000-0000-0000-0000-000000000001';
   p uuid; n int; d jsonb;
 begin
+  -- these tests exercise Sync's own detection, so the guard must not have handled the change first
+  update public.guard_settings set mode = 'off';
   perform test.as_user(dev);
 
   -- baseline: no change, nothing flagged
