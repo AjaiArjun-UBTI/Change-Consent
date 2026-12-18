@@ -36,6 +36,8 @@ for (const u of users) {
 const [dev, sales, finance, ops] = ids;
 const { error } = await admin.rpc("seed_demo", { p_dev: dev, p_sales: sales, p_finance: finance, p_ops: ops });
 if (error) throw error;
+const { error: extrasError } = await admin.rpc("seed_demo_extras", { p_dev: dev, p_sales: sales, p_finance: finance, p_ops: ops });
+if (extrasError) throw extrasError;
 // seed_demo assigns roles by position; make sure they match demo-users.json.
 for (const [i, u] of users.entries()) {
   const { error: roleError } = await admin.from("profiles").update({ role: u.role }).eq("id", ids[i]);
