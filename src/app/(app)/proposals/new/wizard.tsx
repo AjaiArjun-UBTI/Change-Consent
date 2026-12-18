@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -352,6 +353,11 @@ export function ProposalWizard({
                   Submitting snapshots the impact shown on the right and sends an approval request to each stakeholder. The change is not authorised until
                   every stakeholder approves.
                 </p>
+                {draftId && (
+                  <Link href={`/explorer?proposal=${draftId}`} target="_blank" className="font-medium text-[#0b4b53] underline sm:col-span-2">
+                    See on the map
+                  </Link>
+                )}
               </dl>
             )}
 

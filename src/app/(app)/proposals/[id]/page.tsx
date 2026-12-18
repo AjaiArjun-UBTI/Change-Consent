@@ -90,6 +90,9 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
           <span className="text-[13px] text-muted-foreground">
             Proposed by {p.proposer?.display_name} · {fmtDateTime(p.created_at)} · v{p.version}
           </span>
+          <Link href={`/explorer?proposal=${p.id}`} className="rounded-md border px-2.5 py-1 text-[13px] font-medium text-[#0b4b53] hover:bg-muted">
+            See on the map
+          </Link>
         </div>
       </div>
 
