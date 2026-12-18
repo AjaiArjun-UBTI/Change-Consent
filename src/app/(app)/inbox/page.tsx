@@ -4,6 +4,7 @@ import { PROPOSAL_SELECT, outstandingOf, targetLabel, type ProposalRow } from "@
 import { CHANGE_TYPE_LABELS, type ApprovalRequest } from "@/lib/types";
 import { ApprovalBadge, MatchBadge, StatusBadge } from "@/components/badges";
 import { DecisionPanel } from "@/components/decision-panel";
+import { RequestCard, REQUEST_SELECT, type RequestRow } from "@/components/request-card";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, PageHeader, fmtDate } from "@/components/ui-bits";
 
@@ -35,11 +36,28 @@ export default async function InboxPage() {
     asset: { name: string } | null;
   }[];
 
+  const isOwner = me.role === "data_owner";
+  const { data: reqData } = isOwner
+    ? await supabase.from("change_requests").select(REQUEST_SELECT).eq("status", "open").order("created_at", { ascending: false })
+    : { data: [] };
+  const requests = (reqData ?? []) as unknown as RequestRow[];
+
   return (
     <>
       <PageHeader title="Approval Inbox" description="Changes that affect assets you own (reports, dashboards, scripts or tables you watch). You can change your decision until the proposal is approved." />
 
-      {open.length === 0 && <EmptyState title="Nothing is waiting on you" hint="You will be notified when a change affects something you have registered." />}
+      {requests.length > 0 && (
+        <section aria-labelledby="requests-h" className="mb-8 space-y-4">
+          <h2 id="requests-h" className="text-lg font-medium">
+            Change requests ({requests.length})
+          </h2>
+          {requests.map((r) => (
+            <RequestCard key={r.id} r={r} owner />
+          ))}
+        </section>
+      )}
+
+      {open.length === 0 && requests.length === 0 && <EmptyState title="Nothing is waiting on you" hint="You will be notified when a change affects something you have registered." />}
       <div className="space-y-4">
         {open.map((r) => {
           const p = r.proposal;

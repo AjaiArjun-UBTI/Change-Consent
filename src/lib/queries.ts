@@ -58,6 +58,12 @@ export function describeEvent(e: Pick<AuditEvent, "event_type" | "details">): st
       return `${s("old_deadline")} → ${s("new_deadline")}`;
     case "Metadata synced":
       return `${s("tables")} tables, ${s("fields")} fields, ${s("values")} values; ${s("added")} added, ${s("removed")} removed`;
+    case "Change requested":
+      return `Request: ${s("title")}`;
+    case "Request converted":
+      return "Request turned into a draft proposal";
+    case "Request declined":
+      return `Declined: ${s("title")}`;
     case "Guard bypassed":
       return `${((d.statements as string[] | undefined) ?? []).join("; ")}. Allowed because the guard bypass was on.`;
     case "Unapproved database change":

@@ -51,6 +51,32 @@ export async function setGuardMode(mode: string) {
   return rpc("set_guard_mode", { p_mode: mode });
 }
 
+export async function createChangeRequest(input: {
+  field: string;
+  value: string | null;
+  changeType: string;
+  title: string;
+  details: string;
+  reason: string;
+}) {
+  return rpc<string>("create_change_request", {
+    p_field: input.field,
+    p_value: input.value,
+    p_type: input.changeType,
+    p_title: input.title,
+    p_details: input.details,
+    p_reason: input.reason,
+  });
+}
+
+export async function convertChangeRequest(id: string) {
+  return rpc<string>("convert_change_request", { p_id: id });
+}
+
+export async function declineChangeRequest(id: string, reason: string) {
+  return rpc("decline_change_request", { p_id: id, p_reason: reason });
+}
+
 export async function previewImpact(
   fieldId: string,
   valueId: string | null,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Clock, Database, Inbox, LayoutGrid, Network, Repeat } from "lucide-react";
+import { Bell, Clock, Database, Inbox, LayoutGrid, MessageSquarePlus, Network, Repeat } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/explorer", label: "Explorer", icon: Network },
   { href: "/proposals", label: "Changes", icon: Repeat },
   { href: "/inbox", label: "Approval inbox", icon: Inbox, badgeKey: "inbox" },
+  { href: "/requests", label: "Requests", icon: MessageSquarePlus },
   { href: "/audit", label: "Audit history", icon: Clock },
   { href: "/notifications", label: "Notifications", icon: Bell, badgeKey: "unread" },
 ] as const;
