@@ -19,12 +19,13 @@ export default async function CatalogPage() {
       .order("name"),
     supabase
       .from("data_assets")
-      .select("*, owner:profiles(display_name), dependencies(*)")
+      .select("*, owner:profiles(display_name), dependencies!consumer_asset_id(*)")
       .neq("type", "table")
       .order("name"),
     supabase.from("guard_settings").select("mode").maybeSingle(),
   ]);
   const guardMode = (guardRes.data?.mode as string | undefined) ?? "off";
+  const loadError = tablesRes.error?.message ?? consumersRes.error?.message ?? null;
   const tables = (tablesRes.data ?? []) as unknown as TableAsset[];
   const consumers = (consumersRes.data ?? []) as unknown as Consumer[];
 
@@ -54,6 +55,12 @@ export default async function CatalogPage() {
         description="Tables, fields and values are extracted from the database, not typed in. Reports, dashboards, SQL scripts and pipelines are registered by their owners."
         actions={canSync ? <SyncButton /> : undefined}
       />
+
+      {loadError && (
+        <p role="alert" className="mb-4 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          Could not load the catalog: {loadError}
+        </p>
+      )}
 
       {canSync && (
         <Card className="mb-6">
