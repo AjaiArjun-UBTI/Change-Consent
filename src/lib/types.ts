@@ -16,9 +16,9 @@ export type ChangeType =
   | "modify_calculation"
   | "change_data_type";
 
-export type MatchType = "exact" | "broad";
+export type MatchType = "exact" | "broad" | "table";
 export type ApprovalStatus = "pending" | "approved" | "objected" | "time_requested";
-export type AssetType = "table" | "report" | "dashboard";
+export type AssetType = "table" | "report" | "dashboard" | "sql_script" | "pipeline" | "application";
 
 export const CHANGE_TYPE_LABELS: Record<ChangeType, string> = {
   rename_value: "Rename an accepted value",
@@ -68,6 +68,7 @@ export interface Dependency {
   consumer_asset_id: string;
   target_field_id: string | null;
   target_value_id: string | null;
+  target_asset_id: string | null;
   note: string;
   registered_by: string;
 }

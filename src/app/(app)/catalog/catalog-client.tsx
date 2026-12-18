@@ -80,6 +80,9 @@ export function RegisterAssetForm() {
         <select id="asset-type" name="type" className={selectClass}>
           <option value="report">Report</option>
           <option value="dashboard">Dashboard</option>
+          <option value="sql_script">SQL script</option>
+          <option value="pipeline">Pipeline</option>
+          <option value="application">Application</option>
         </select>
       </div>
       <div className="space-y-1.5">
@@ -111,19 +114,22 @@ export function RegisterAssetForm() {
 export function RegisterDependencyForm({
   myAssets,
   fields,
+  tables,
 }: {
   myAssets: { id: string; name: string }[];
   fields: FieldOption[];
+  tables: { id: string; label: string }[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [fieldId, setFieldId] = useState(fields[0]?.id ?? "");
-  const [scope, setScope] = useState<"field" | "value">("field");
+  const [scope, setScope] = useState<"table" | "field" | "value">("field");
+  const [tableId, setTableId] = useState(tables[0]?.id ?? "");
   const field = fields.find((f) => f.id === fieldId);
 
   if (myAssets.length === 0) {
-    return <p className="text-sm text-muted-foreground">Register a report or dashboard you own first (above), then record what it uses.</p>;
+    return <p className="text-sm text-muted-foreground">Register a report, dashboard or SQL script you own first (above), then record what it uses.</p>;
   }
   if (fields.length === 0) {
     return <p className="text-sm text-muted-foreground">The catalog is empty. A data owner needs to run “Sync metadata” first.</p>;
@@ -141,6 +147,7 @@ export function RegisterDependencyForm({
             scope === "field" ? fieldId : null,
             valueId || null,
             String(fd.get("note") ?? ""),
+            scope === "table" ? tableId : null,
           );
           if (!res.ok) setError(res.error);
           else router.refresh();
@@ -148,7 +155,7 @@ export function RegisterDependencyForm({
       }
     >
       <div className="space-y-1.5">
-        <Label htmlFor="dep-consumer">My report or dashboard</Label>
+        <Label htmlFor="dep-consumer">My report, script or app</Label>
         <select id="dep-consumer" name="consumer" className={selectClass}>
           {myAssets.map((a) => (
             <option key={a.id} value={a.id}>
@@ -176,7 +183,22 @@ export function RegisterDependencyForm({
         </select>
       </div>
       <fieldset className="space-y-2 sm:col-span-2">
-        <legend className="text-sm font-medium">How does it use the field?</legend>
+        <legend className="text-sm font-medium">What do you want to be told about?</legend>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="radio" checked={scope === "table"} onChange={() => setScope("table")} className="mt-1" />
+          <span>
+            Any change to a whole table <span className="text-muted-foreground">(every column and value; ignores the field above)</span>
+          </span>
+        </label>
+        {scope === "table" && (
+          <select aria-label="Table" className={`${selectClass} max-w-xs`} value={tableId} onChange={(e) => setTableId(e.target.value)}>
+            {tables.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        )}
         <label className="flex items-start gap-2 text-sm">
           <input type="radio" checked={scope === "field"} onChange={() => setScope("field")} className="mt-1" />
           <span>

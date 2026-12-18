@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Clock, Database, Inbox, LayoutGrid, Repeat } from "lucide-react";
+import { Bell, Clock, Database, Inbox, LayoutGrid, Network, Repeat } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/", label: "Overview", icon: LayoutGrid },
   { href: "/catalog", label: "Catalog", icon: Database },
+  { href: "/explorer", label: "Explorer", icon: Network },
   { href: "/proposals", label: "Changes", icon: Repeat },
   { href: "/inbox", label: "Approval inbox", icon: Inbox, badgeKey: "inbox" },
   { href: "/audit", label: "Audit history", icon: Clock },

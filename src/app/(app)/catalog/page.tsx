@@ -20,7 +20,7 @@ export default async function CatalogPage() {
     supabase
       .from("data_assets")
       .select("*, owner:profiles(display_name), dependencies(*)")
-      .in("type", ["report", "dashboard"])
+      .neq("type", "table")
       .order("name"),
   ]);
   const tables = (tablesRes.data ?? []) as unknown as TableAsset[];
@@ -29,7 +29,9 @@ export default async function CatalogPage() {
   const fieldLabel = new Map<string, string>();
   const valueLabel = new Map<string, string>();
   const options: FieldOption[] = [];
+  const tableLabel = new Map<string, string>();
   for (const t of tables) {
+    tableLabel.set(t.id, [t.schema_name, t.name].filter(Boolean).join("."));
     for (const f of [...t.asset_fields].sort((a, b) => a.name.localeCompare(b.name))) {
       const label = [t.schema_name, t.name, f.name].filter(Boolean).join(".");
       fieldLabel.set(f.id, label);
@@ -47,7 +49,7 @@ export default async function CatalogPage() {
     <>
       <PageHeader
         title="Data Catalog"
-        description="Tables, fields and values are extracted from the database, not typed in. Reports and dashboards are registered by their owners."
+        description="Tables, fields and values are extracted from the database, not typed in. Reports, dashboards, SQL scripts and pipelines are registered by their owners."
         actions={canSync ? <SyncButton /> : undefined}
       />
 
@@ -121,10 +123,14 @@ export default async function CatalogPage() {
                     <li key={d.id} className="flex items-center justify-between gap-3 py-2">
                       <div className="min-w-0">
                         <div className="truncate">
-                          {d.target_value_id ? valueLabel.get(d.target_value_id) : fieldLabel.get(d.target_field_id ?? "")}
+                          {d.target_asset_id
+                            ? tableLabel.get(d.target_asset_id)
+                            : d.target_value_id
+                              ? valueLabel.get(d.target_value_id)
+                              : fieldLabel.get(d.target_field_id ?? "")}
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          {d.target_value_id ? "Specific value (exact match)" : "Whole field (broad match)"}
+                          {d.target_asset_id ? "Whole table (any change)" : d.target_value_id ? "Specific value (exact match)" : "Whole field (broad match)"}
                           {d.note ? ` · ${d.note}` : ""}
                         </div>
                       </div>
@@ -156,7 +162,7 @@ export default async function CatalogPage() {
             <CardDescription>Pick from the catalog; no schema knowledge needed.</CardDescription>
           </CardHeader>
           <CardContent>
-            <RegisterDependencyForm myAssets={mine} fields={options} />
+            <RegisterDependencyForm myAssets={mine} fields={options} tables={tables.filter((t) => t.is_present).map((t) => ({ id: t.id, label: tableLabel.get(t.id) ?? t.name }))} />
           </CardContent>
         </Card>
       </section>

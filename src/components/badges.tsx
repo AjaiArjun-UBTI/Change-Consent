@@ -46,6 +46,10 @@ export function MatchBadge({ match }: { match: MatchType }) {
     <Badge variant="secondary" className={TEAL}>
       Exact · value
     </Badge>
+  ) : match === "table" ? (
+    <Badge variant="secondary" className={GREY}>
+      Whole table
+    </Badge>
   ) : (
     <Badge variant="secondary" className={GREY}>
       Broad · field
