@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ripple
 
-## Getting Started
+**Know who depends on your data before you change it.**
 
-First, run the development server:
+Ripple lets report owners register what they depend on, shows a data owner exactly who is affected by a proposed change, and routes the change through approval with a full audit trail.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Stack: Next.js 16 (App Router), TypeScript, Tailwind 4, shadcn/ui, Supabase (Postgres, Auth, RLS), Vercel.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scope
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Built so far (steps 1–3): schema and seed, demo login, `sales` schema metadata sync, dependency registration, proposal wizard with live impact analysis, approval inbox, state machine, change details, audit history, in-app notifications.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Not built yet: Dependency Explorer graph (step 4), database DDL guard (step 5), polish (step 6).
 
-## Learn More
+**Impact analysis covers only dependencies that have been registered in Ripple.** Unregistered consumers are not detected.
 
-To learn more about Next.js, take a look at the following resources:
+## Setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a Supabase project.
+2. Run the migrations in order in the SQL editor (or `supabase db push`):
+   `supabase/migrations/0001_schema.sql`, `0002_functions.sql`, `0003_seed_function.sql`.
+3. Copy `.env.example` to `.env.local` and fill in the URL, anon key and service-role key (Project Settings, API).
+4. `npm install`, then `npm run seed` (creates the 4 demo users and demo data; safe to re-run, it resets everything).
+5. `npm run dev` and open http://localhost:3000.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Vercel: import the repo and set only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Do not set the service-role key there.
 
-## Deploy on Vercel
+## Demo users
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Password for all: `ripple-demo-2026` (the login page has a user picker).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| User | Role |
+| --- | --- |
+| Dana Rivera | Data owner (proposes changes) |
+| Sam Okafor | Sales Manager (approver) |
+| Fiona Chen | Finance Analyst (approver) |
+| Omar Haddad | Operations Manager (approver) |
+
+## Demo script
+
+1. Sign in as Dana, open **New change**, pick `orders.status`, rename value `Shipped`, and watch the impact preview list the affected reports and owners.
+2. Submit. Sign in as Sam, open **Inbox**, approve. Fiona requests more time or rejects (the change goes on hold).
+3. As Dana, open the change, revise it or resolve the time request. Once all approvals are in, mark it implemented.
+4. Open **Audit** to see every transition.
+
+## Tests
+
+`npm run test:sql` runs the state-machine, impact and sync tests against in-memory Postgres (PGlite). No Supabase needed.
