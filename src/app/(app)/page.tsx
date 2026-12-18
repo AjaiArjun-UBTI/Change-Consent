@@ -40,12 +40,16 @@ export default async function OverviewPage() {
 
   const upcoming = (deadlines.data ?? []) as unknown as ProposalRow[];
   const open = (activeList.data ?? []) as unknown as ProposalRow[];
+  const isOwner = me.role === "data_owner";
   const stats = [
     { label: "Registered assets", value: assets.count ?? 0, sub: "Tables, reports, scripts and more", href: "/catalog", tone: "" },
     { label: "Active changes", value: active.count ?? 0, sub: `${open.filter((p) => p.status === "approved").length} ready to implement`, href: "/proposals", tone: "" },
     { label: "Awaiting my approval", value: mine.count ?? 0, sub: "Needs your response", href: "/inbox", tone: "" },
     { label: "Blocked", value: blocked.count ?? 0, sub: "Waiting on an objection or more time", href: "/proposals?status=blocked", tone: "text-destructive" },
   ];
+  // Same page, different emphasis: business users see what awaits their approval first.
+  if (!isOwner) stats.unshift(...stats.splice(2, 1));
+  if (isOwner) open.sort((a, b) => Number(b.proposer_id === me.id) - Number(a.proposer_id === me.id));
 
   return (
     <>
@@ -53,9 +57,11 @@ export default async function OverviewPage() {
         title="Overview"
         description={`${active.count ?? 0} changes in flight. ${blocked.count ?? 0} on hold.`}
         actions={
-          <Link href="/proposals/new" className={buttonVariants()}>
-            New change
-          </Link>
+          isOwner ? (
+            <Link href="/proposals/new" className={buttonVariants()}>
+              New change
+            </Link>
+          ) : undefined
         }
       />
 

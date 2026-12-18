@@ -35,9 +35,11 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
       <PageHeader
         title="Change proposals"
         actions={
-          <Link href="/proposals/new" className={buttonVariants()}>
-            New change proposal
-          </Link>
+          me.role === "data_owner" ? (
+            <Link href="/proposals/new" className={buttonVariants()}>
+              New change proposal
+            </Link>
+          ) : undefined
         }
       />
       <nav aria-label="Filter by status" className="mb-4 flex flex-wrap gap-2 text-sm">

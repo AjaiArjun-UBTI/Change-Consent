@@ -1,5 +1,6 @@
 import { requireUser } from "@/lib/auth";
 import { signOut } from "@/lib/actions";
+import { ROLE_LABELS } from "@/lib/types";
 import { Nav } from "@/components/nav";
 import { Button } from "@/components/ui/button";
 
@@ -42,7 +43,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="truncate text-[13px] font-medium text-white">{me.display_name}</span>
-              <span className="truncate text-xs text-[#aeb5c0]">{me.role_title}</span>
+              <span className="truncate text-xs text-[#aeb5c0]">
+                {me.role_title} · {ROLE_LABELS[me.role]}
+              </span>
             </span>
           </div>
           <form action={signOut} className="mt-2.5">

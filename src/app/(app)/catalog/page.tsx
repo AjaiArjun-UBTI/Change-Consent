@@ -44,7 +44,7 @@ export default async function CatalogPage() {
     }
   }
 
-  const canSync = tables.length === 0 || tables.some((t) => t.owner_id === me.id);
+  const canSync = me.role === "data_owner";
   const mine = consumers.filter((c) => c.owner_id === me.id).map((c) => ({ id: c.id, name: c.name }));
 
   return (
@@ -55,18 +55,20 @@ export default async function CatalogPage() {
         actions={canSync ? <SyncButton /> : undefined}
       />
 
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle>Database guard</CardTitle>
-          <CardDescription>
-            Catches ALTER/DROP changes to the <code>sales</code> schema made directly in the database without an Approved proposal.
-            “Block” refuses the statement; “Log” allows it and notifies affected owners.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <GuardControl mode={guardMode} canEdit={tables.some((t) => t.owner_id === me.id)} />
-        </CardContent>
-      </Card>
+      {canSync && (
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>Database guard</CardTitle>
+            <CardDescription>
+              Catches ALTER/DROP changes to the <code>sales</code> schema made directly in the database without an Approved proposal.
+              “Block” refuses the statement; “Log” allows it and notifies affected owners.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <GuardControl mode={guardMode} canEdit />
+          </CardContent>
+        </Card>
+      )}
 
       <section aria-labelledby="tables-h" className="space-y-4">
         <h2 id="tables-h" className="text-lg font-medium">

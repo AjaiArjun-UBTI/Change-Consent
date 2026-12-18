@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import type { AssetField, ChangeProposal, DataAsset, DraftInput, FieldValue } from "@/lib/types";
-import { PageHeader } from "@/components/ui-bits";
+import { EmptyState, PageHeader } from "@/components/ui-bits";
 import { ProposalWizard, type WizardField } from "./wizard";
 
 type TableAsset = DataAsset & { asset_fields: (AssetField & { field_values: FieldValue[] })[] };
@@ -9,6 +9,14 @@ type TableAsset = DataAsset & { asset_fields: (AssetField & { field_values: Fiel
 export default async function NewProposalPage({ searchParams }: { searchParams: Promise<{ draft?: string }> }) {
   const { supabase, me } = await requireUser();
   const { draft: draftId } = await searchParams;
+  if (me.role !== "data_owner") {
+    return (
+      <>
+        <PageHeader title="New change proposal" />
+        <EmptyState title="Only data owners can propose changes" hint="You can still register what you depend on in the Catalog and respond to changes in your inbox." />
+      </>
+    );
+  }
 
   const { data } = await supabase
     .from("data_assets")

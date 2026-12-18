@@ -32,7 +32,10 @@ export interface Profile {
   id: string;
   display_name: string;
   role_title: string;
+  role: "data_owner" | "business_user";
 }
+
+export const ROLE_LABELS: Record<Profile["role"], string> = { data_owner: "Data owner", business_user: "Business user" };
 
 export interface DataAsset {
   id: string;
