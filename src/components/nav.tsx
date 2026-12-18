@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Clock, Database, Inbox, LayoutGrid, MessageSquarePlus, Network, Repeat } from "lucide-react";
+import { Bell, Clock, Database, Inbox, LayoutGrid, MessageSquarePlus, Network, Repeat, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -14,13 +14,14 @@ const ITEMS = [
   { href: "/requests", label: "Requests", icon: MessageSquarePlus },
   { href: "/audit", label: "Audit history", icon: Clock },
   { href: "/notifications", label: "Notifications", icon: Bell, badgeKey: "unread" },
+  { href: "/people", label: "People", icon: Users, ownerOnly: true },
 ] as const;
 
-export function Nav({ counts }: { counts: { inbox: number; unread: number } }) {
+export function Nav({ counts, isOwner }: { counts: { inbox: number; unread: number }; isOwner: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="flex gap-0.5 overflow-x-auto md:flex-col">
-      {ITEMS.map((item) => {
+      {ITEMS.filter((i) => !("ownerOnly" in i) || isOwner).map((item) => {
         const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
         const count = "badgeKey" in item ? counts[item.badgeKey] : 0;
         const Icon = item.icon;

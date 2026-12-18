@@ -55,11 +55,20 @@ The guard is a pair of Postgres event triggers on the `sales` schema (`ALTER TAB
 
 To check the guard is really active on your Supabase project, run [docs/guard-probe.sql](docs/guard-probe.sql) in the SQL editor.
 
+## Accounts: sign up and sign in
+
+- **Create account** (login page): name, optional job title, email, password (8+ characters). Supabase Auth creates the user and a database trigger (`0014_signup.sql`) creates the profile automatically.
+- **New accounts are always business users.** The role is never read from what the browser sends. A data owner promotes people on the **People** page (data owners only); the database refuses to demote the last data owner.
+- **Sign in** with email and password. The demo user picker is still there for the demo.
+- **Email confirmation:** if Supabase has "Confirm email" turned on (the default), the user opens the link in the email and lands on `/auth/callback`, which signs them in. In Supabase, **Authentication > URL Configuration**, add `http://localhost:3000/auth/callback` and your deployed `https://<your-app>/auth/callback` to the redirect URLs. For a quick demo you can turn "Confirm email" off under **Authentication > Providers > Email**.
+- Re-running `npm run seed` resets demo data but keeps the profiles of people who signed up.
+- If a data owner does not exist yet (a brand new project that was not seeded), promote the first one in the SQL editor: `update public.profiles set role = 'data_owner' where id = '<user id>';`.
+
 ## Setup
 
 1. Create a Supabase project.
 2. Run the migrations in order in the SQL editor (or `supabase db push`):
-   `supabase/migrations/0001_schema.sql` through `0013_register_consumer.sql`. Migrations are append-only; never edit one that has been applied.
+   `supabase/migrations/0001_schema.sql` through `0014_signup.sql`. Migrations are append-only; never edit one that has been applied.
 3. Copy `.env.example` to `.env.local` and fill in the URL, anon key and service-role key (Project Settings, API).
 4. `npm install`, then `npm run seed` (creates the 4 demo users and demo data; safe to re-run, it resets everything).
 5. `npm run dev` and open http://localhost:3000.
@@ -111,7 +120,7 @@ Password for all: `ripple-demo-2026` (the login page has a user picker).
 - script owners becoming approvers, deadlines never authorizing, and immutable snapshots;
 - structured proposals (each change type rejects missing or invalid extras at submit);
 - the guard: modes, bypass logging, and the outcome rules (remove, rename, data type, rename value, lapsed approvals, statuses, table drops, additions, baseline refresh);
-- the two roles, change requests, `register_consumer`, and the extra demo data.
+- the two roles, sign-up (profile created as a business user, role in the sign-up data ignored, promotion, last-owner rule), change requests, `register_consumer`, the extra demo data, and the demo script end to end.
 
 Not covered by the tests: row-level security (PGlite runs as superuser), event triggers on a real Supabase role, and the UI.
 

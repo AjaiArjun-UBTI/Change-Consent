@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import demo from "@/lib/demo-users.json";
 import { createClient } from "@/lib/supabase/server";
@@ -23,6 +24,48 @@ export async function signInDemo(formData: FormData): Promise<ActionResult> {
   const { error } = await supabase.auth.signInWithPassword({ email, password: demo.password });
   if (error) return { ok: false, error: `${error.message}. Has the seed script been run?` };
   redirect("/");
+}
+
+export async function signInWithEmail(formData: FormData): Promise<ActionResult> {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!email || !password) return { ok: false, error: "Enter your email and password." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    return { ok: false, error: /not confirmed/i.test(error.message) ? "Confirm your email first: open the link we sent you." : "Wrong email or password." };
+  }
+  redirect("/");
+}
+
+/** Creates an account. New accounts are always business users; a data owner can promote them later. */
+export async function signUpAccount(formData: FormData): Promise<ActionResult<"confirm">> {
+  const displayName = String(formData.get("displayName") ?? "").trim();
+  const roleTitle = String(formData.get("roleTitle") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!displayName) return { ok: false, error: "Enter your name." };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "Enter a valid email address." };
+  if (password.length < 8) return { ok: false, error: "Use a password of at least 8 characters." };
+
+  const h = await headers();
+  const host = h.get("host") ?? "";
+  const origin = h.get("origin") ?? `${host.startsWith("localhost") ? "http" : "https"}://${host}`;
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { display_name: displayName, role_title: roleTitle }, emailRedirectTo: `${origin}/auth/callback` },
+  });
+  if (error) return { ok: false, error: error.message };
+  // Supabase hides existing emails by returning a user with no identities.
+  if (data.user && (data.user.identities?.length ?? 1) === 0) return { ok: false, error: "An account with that email already exists. Sign in instead." };
+  if (data.session) redirect("/");
+  return { ok: true, data: "confirm" };
+}
+
+export async function setUserRole(userId: string, role: string) {
+  return rpc("set_user_role", { p_user: userId, p_role: role });
 }
 
 export async function signOut() {

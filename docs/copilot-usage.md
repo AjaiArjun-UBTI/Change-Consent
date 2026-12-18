@@ -20,6 +20,7 @@ Visible in the commits that follow the roles, CI and change-request work:
 - **Guided registration** (migration `0013`, `src/components/register-dialog.tsx`): three-step dialog, "Watch this table", plain labels, and the "What you depend on" overview card.
 - **Dependency map** (`src/app/(app)/explorer`): `build-graph.ts` (pure data-to-graph function), `explorer-graph.tsx` (xyflow), proposal view and side panel.
 - **Docs:** the README guard section, limitations and demo script, and `docs/guard-probe.sql`.
+- **Sign up and sign in** (migration `0014`, `src/app/login`, `src/app/auth/callback`, `src/app/(app)/people`): profile created by a trigger, always as a business user, promotion by data owners.
 - Migration numbers in this round differ from the numbers the brief named (`0009`, `0010`) because those were already used by earlier fixes; the commit messages say so.
 
 ## Git history

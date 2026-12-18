@@ -35,7 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </svg>
           <span className="text-[19px] font-semibold tracking-tight text-white">Ripple</span>
         </div>
-        <Nav counts={{ inbox: inbox ?? 0, unread: unread ?? 0 }} />
+        <Nav counts={{ inbox: inbox ?? 0, unread: unread ?? 0 }} isOwner={me.role === "data_owner"} />
         <div className="mt-auto rounded-xl bg-[#1c222b] p-2.5">
           <div className="flex items-center gap-2.5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-[13px] font-semibold text-sidebar-primary-foreground">
